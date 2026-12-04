@@ -107,6 +107,10 @@ The `toLunarDate()` helper is also available outside Laravel:
 toLunarDate(CarbonImmutable::now()->setTimezone('Asia/Phnom_Penh'));
 ```
 
+## Rust Usage
+
+A Rust implementation of Chhankitek is available on [crates.io](https://crates.io/crates/chhankitek).
+
 ## Khmer Numerals
 
 Convert Arabic numerals to their Khmer representation with the `HasKhmerNumberConversion` trait:
