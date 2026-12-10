@@ -1,5 +1,12 @@
 # Redirect default Netlify subdomain to primary domain (optional)
 # https://chhankitek.netlify.app/* https://yourdomain.com/:splat 301!
 
+# Server code and deploy config are for Render only; never serve them here
+/server/*                   /404.html  404!
+/Dockerfile                 /404.html  404!
+/Dockerfile.dockerignore    /404.html  404!
+/render.yaml                /404.html  404!
+/Caddyfile                  /404.html  404!
+
 # SPA fallback
 /*    /index.html   200

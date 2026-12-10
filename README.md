@@ -107,6 +107,16 @@ The `toLunarDate()` helper is also available outside Laravel:
 toLunarDate(CarbonImmutable::now()->setTimezone('Asia/Phnom_Penh'));
 ```
 
+## Try it online / Public API
+
+Try the package in your browser at the [Playground](https://chhankitek.netlify.app/playground.html), or call the free public JSON API (no key, rate limited):
+
+```bash
+curl 'https://chhankitek.onrender.com/api/v1/convert?date=2026-04-14'
+```
+
+See the playground page for all endpoints, limits and fair-use terms. For production workloads, install the package.
+
 ## Rust Usage
 
 A Rust implementation of Chhankitek is available on [crates.io](https://crates.io/crates/chhankitek).

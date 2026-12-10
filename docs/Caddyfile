@@ -1,0 +1,38 @@
+# FrankenPHP (Caddy) config for the Render deployment.
+# Serves docs/ as static files and sends only /api/* to server/index.php.
+{
+	frankenphp
+	admin off
+	auto_https off
+	servers {
+		# Render's load balancer sits in front; accept its forwarded headers.
+		trusted_proxies static private_ranges
+	}
+}
+
+:{$PORT:10000} {
+	root * /app/docs
+	encode zstd gzip
+
+	# Server code and deploy config live in docs/ but are never served.
+	@hidden path /server /server/* /Dockerfile /Dockerfile.* /Caddyfile /render.yaml /netlify.toml /_redirects
+	handle @hidden {
+		error 404
+	}
+
+	handle /api/* {
+		rewrite * /server/index.php
+		php
+	}
+
+	handle {
+		header ?Cache-Control "public, max-age=300"
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
+}

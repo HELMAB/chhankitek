@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Language preference (set early to avoid a flash of untranslated content) -->
+    <script>
+        (function () {
+            var lang = localStorage.getItem('chhankitek.lang') || 'km';
+            document.documentElement.lang = lang;
+            document.documentElement.classList.add('i18n-pending');
+        })();
+    </script>
+    <style>html.i18n-pending body { visibility: hidden; }</style>
+
+    <!-- Primary Meta Tags -->
+    <title data-i18n="pg.title">Playground — Chhankitek | Try the Khmer Lunar Calendar package</title>
+    <meta name="title" content="Playground — Chhankitek">
+    <meta name="playground-api" content="https://chhankitek.onrender.com">
+    <meta name="description" content="Try the Chhankitek PHP package live: convert any Gregorian date to the Khmer Lunar calendar, browse a month, and copy ready-to-use PHP code.">
+    <meta name="keywords" content="khmer calendar, cambodian calendar, lunar calendar, php package, pure php, laravel, buddhist era, chhankitek, khmer lunar date, lunar conversion">
+    <meta name="author" content="Chhankitek">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://chhankitek.netlify.app/playground.html">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://chhankitek.netlify.app/playground.html">
+    <meta property="og:title" content="Chhankitek — Khmer Lunar Calendar PHP Package">
+    <meta property="og:description" content="Convert Gregorian dates to the Khmer Lunar calendar with precision. Works with or without Laravel.">
+    <meta property="og:image" content="https://chhankitek.netlify.app/art.png">
+    <meta property="og:site_name" content="Chhankitek">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://chhankitek.netlify.app/playground.html">
+    <meta name="twitter:title" content="Chhankitek — Khmer Lunar Calendar PHP Package">
+    <meta name="twitter:description" content="Convert Gregorian dates to the Khmer Lunar calendar. Works with or without Laravel.">
+    <meta name="twitter:image" content="https://chhankitek.netlify.app/art.png">
+
+    <!-- Additional Meta Tags -->
+    <meta name="theme-color" content="#ffffff">
+    <meta name="language" content="English">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" href="favicon.svg">
+    <link rel="mask-icon" href="favicon.svg" color="#3FFF96">
+    <link rel="apple-touch-icon" href="apple-touch-icon.svg">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Baloo 2', 'Kantumruy Pro', 'Baloo 2 Fallback', 'Kantumruy Pro Fallback', 'sans-serif'],
+                        serif: ['Baloo 2', 'Kantumruy Pro', 'Baloo 2 Fallback', 'Kantumruy Pro Fallback', 'sans-serif'],
+                        mono: ['Dank Mono', 'Kantumruy Pro', 'ui-monospace', 'monospace'],
+                    },
+                    colors: {
+                        accent: '#3FFF96',
+                        ink: '#0a0a0a',
+                    },
+                    borderRadius: {
+                        none: '0',
+                    },
+                },
+            },
+        };
+    </script>
+    <link rel="stylesheet" href="fonts.css">
+
+    <!-- Highlight.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body class="font-sans bg-white text-neutral-900 antialiased">
+    <!-- Skip to main content -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:z-50 focus:bg-accent focus:text-neutral-900 focus:px-4 focus:py-2 focus:font-mono focus:text-sm">Skip to main content</a>
+
+    <!-- Peace Banner for Cambodia -->
+    <div class="w-full bg-[#032ea1] text-white">
+        <div class="h-1 w-full bg-red-600"></div>
+        <div class="max-w-6xl mx-auto px-6 py-2.5 text-center">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-center gap-x-3 gap-y-0.5">
+                <span class="text-sm font-semibold">🕊️ កម្ពុជាត្រូវការសន្តិភាព</span>
+                <span class="hidden sm:inline text-white/40">/</span>
+                <span class="text-sm font-medium">CAMBODIA NEEDS PEACE 🇰🇭</span>
+            </div>
+            <p class="text-xs text-white/70 mt-0.5">
+                យើងគាំទ្រដល់ទាហានខ្មែរទាំងអស់ដែលការពារទឹកដីជាតិ · We stand with our brave soldiers defending our homeland
+            </p>
+        </div>
+        <div class="h-1 w-full bg-red-600"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-40 bg-white border-b border-neutral-200" role="navigation" aria-label="Main navigation">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex justify-between h-16 items-center">
+                <a href="index.html" class="flex items-center gap-2.5" aria-label="Chhankitek Home">
+                    <img src="favicon.svg" alt="" class="h-7 w-7">
+                    <span class="font-mono text-sm font-semibold uppercase">Chhankitek</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8" role="menubar">
+                    <a href="index.html#features" class="text-sm text-neutral-600 hover:text-neutral-900" role="menuitem" data-i18n="nav.features">Features</a>
+                    <a href="index.html#installation" class="text-sm text-neutral-600 hover:text-neutral-900" role="menuitem" data-i18n="nav.installation">Installation</a>
+                    <a href="documentation.html" class="text-sm text-neutral-600 hover:text-neutral-900" role="menuitem" data-i18n="nav.documentation">Documentation</a>
+                    <a href="playground.html" class="text-sm font-medium text-neutral-900 border-b-2 border-accent" role="menuitem" aria-current="page" data-i18n="nav.playground">Playground</a>
+                    <a href="https://github.com/HELMAB/chhankitek" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900" role="menuitem">GitHub <i data-lucide="arrow-up-right" class="h-4 w-4"></i></a>
+                    <div class="flex items-center border border-neutral-300 font-mono text-[11px]" role="group" data-i18n-attr="aria-label:lang.aria" aria-label="Select language">
+                        <button type="button" data-lang-btn="km" class="px-2.5 py-1">ខ្មែរ</button>
+                        <button type="button" data-lang-btn="en" class="px-2.5 py-1">EN</button>
+                    </div>
+                </div>
+                <button id="mobile-menu-button" class="md:hidden p-2 text-neutral-700" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle menu">
+                    <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div id="mobile-menu" class="hidden md:hidden border-t border-neutral-200 py-3" role="menu">
+                <div class="flex flex-col">
+                    <a href="index.html#features" class="text-sm text-neutral-700 py-2.5 border-b border-neutral-100" role="menuitem" data-i18n="nav.features">Features</a>
+                    <a href="index.html#installation" class="text-sm text-neutral-700 py-2.5 border-b border-neutral-100" role="menuitem" data-i18n="nav.installation">Installation</a>
+                    <a href="documentation.html" class="text-sm text-neutral-700 py-2.5 border-b border-neutral-100" role="menuitem" data-i18n="nav.documentation">Documentation</a>
+                    <a href="playground.html" class="text-sm font-medium text-neutral-900 py-2.5 border-b border-neutral-100" role="menuitem" aria-current="page" data-i18n="nav.playground">Playground</a>
+                    <a href="https://github.com/HELMAB/chhankitek" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sm text-neutral-700 py-2.5" role="menuitem">GitHub <i data-lucide="arrow-up-right" class="h-4 w-4"></i></a>
+                    <div class="flex items-center border border-neutral-300 font-mono text-[11px] mt-3 self-start" role="group" data-i18n-attr="aria-label:lang.aria" aria-label="Select language">
+                        <button type="button" data-lang-btn="km" class="px-2.5 py-1.5">ខ្មែរ</button>
+                        <button type="button" data-lang-btn="en" class="px-2.5 py-1.5">EN</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- AI translation notice (shown only for Khmer) -->
+    <div id="ai-translation-notice" class="hidden bg-accent/15 border-b border-neutral-200" role="status">
+        <div class="max-w-6xl mx-auto px-6 py-2 flex items-center justify-center gap-2 text-center">
+            <i data-lucide="languages" class="h-4 w-4 text-neutral-600 shrink-0" aria-hidden="true"></i>
+            <p class="text-xs text-neutral-700" data-i18n="ai.notice">This Khmer text was translated by AI and may contain errors.</p>
+        </div>
+    </div>
+
+    <main id="main-content">
+    <!-- Hero -->
+    <section class="relative isolate overflow-hidden border-b border-neutral-200">
+        <div class="grid-spotlight absolute inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
+        <div class="relative z-10 max-w-6xl mx-auto px-6 pt-16 pb-12 md:pt-24 md:pb-16">
+            <div class="flex items-center gap-2 mb-8">
+                <span class="inline-block w-2 h-2 bg-accent"></span>
+                <span class="font-mono text-xs uppercase text-neutral-500" data-i18n="pg.hero.kicker">Live · Runs the real package</span>
+            </div>
+            <h1 class="font-serif text-5xl md:text-7xl leading-[0.95]" data-i18n="pg.hero.h1">Playground</h1>
+            <p class="mt-6 max-w-2xl text-lg md:text-xl text-neutral-600 leading-relaxed" data-i18n="pg.hero.lead">
+                Try Chhankitek before you install it. Every result below is computed on the server by the latest version of the package — the same code you get from Composer.
+            </p>
+            <div id="server-status" class="mt-8 inline-flex items-center gap-2 font-mono text-xs uppercase text-neutral-500" role="status" aria-live="polite">
+                <span id="server-dot" class="inline-block w-2 h-2 bg-neutral-300"></span>
+                <span id="server-text" data-i18n="pg.status.checking">Connecting to server…</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Convert a date -->
+    <section class="border-b border-neutral-200" aria-labelledby="convert-title">
+        <div class="max-w-6xl mx-auto px-6 py-16 md:py-20">
+            <div class="flex items-center gap-2 mb-4">
+                <i data-lucide="calendar-search" class="h-4 w-4 text-accent"></i>
+                <span class="font-mono text-xs uppercase text-neutral-500">01</span>
+            </div>
+            <h2 id="convert-title" class="font-serif text-3xl md:text-5xl leading-tight" data-i18n="pg.convert.title">Convert a date</h2>
+            <p class="mt-3 max-w-2xl text-neutral-600" data-i18n="pg.convert.desc">Pick any Gregorian date between 1900 and 2100.</p>
+
+            <form id="convert-form" class="mt-8 flex flex-col sm:flex-row gap-3 sm:items-end" novalidate>
+                <label class="flex flex-col gap-1.5">
+                    <span class="font-mono text-xs uppercase text-neutral-500" data-i18n="pg.convert.label">Gregorian date</span>
+                    <input id="convert-date" type="date" min="1900-01-01" max="2100-12-31" required class="border border-neutral-300 px-4 py-3 font-mono text-base focus:outline-none focus:border-neutral-900">
+                </label>
+                <button type="submit" class="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white px-7 py-3.5 text-sm font-medium hover:bg-neutral-700 disabled:opacity-50"><i data-lucide="arrow-right-left" class="h-4 w-4"></i> <span data-i18n="pg.convert.btn">Convert</span></button>
+                <button type="button" id="convert-today" class="inline-flex items-center justify-center gap-2 border border-neutral-300 px-7 py-3.5 text-sm font-medium hover:border-neutral-900" data-i18n="pg.convert.today">Today in Phnom Penh</button>
+            </form>
+
+            <p id="convert-msg" class="mt-4 font-mono text-xs text-neutral-500 min-h-[1rem]" role="status" aria-live="polite"></p>
+
+            <div id="convert-result" class="hidden mt-6 grid lg:grid-cols-2 gap-6">
+                <div class="border border-neutral-900">
+                    <div class="bg-accent px-6 py-6">
+                        <div class="font-mono text-xs uppercase text-neutral-700">toString()</div>
+                        <div id="r-toString" class="mt-2 text-2xl md:text-3xl leading-snug text-neutral-900"></div>
+                        <div id="r-events" class="mt-3 flex flex-wrap gap-2"></div>
+                    </div>
+                    <dl class="divide-y divide-neutral-200">
+                        <div class="flex justify-between gap-4 px-6 py-3"><dt class="font-mono text-sm text-neutral-500">getDayOfWeek()</dt><dd id="r-getDayOfWeek" class="text-right"></dd></div>
+                        <div class="flex justify-between gap-4 px-6 py-3"><dt class="font-mono text-sm text-neutral-500">getLunarDay()</dt><dd id="r-getLunarDay" class="text-right"></dd></div>
+                        <div class="flex justify-between gap-4 px-6 py-3"><dt class="font-mono text-sm text-neutral-500">getLunarMonth()</dt><dd id="r-getLunarMonth" class="text-right"></dd></div>
+                        <div class="flex justify-between gap-4 px-6 py-3"><dt class="font-mono text-sm text-neutral-500">getLunarZodiac()</dt><dd id="r-getLunarZodiac" class="text-right"></dd></div>
+                        <div class="flex justify-between gap-4 px-6 py-3"><dt class="font-mono text-sm text-neutral-500">getLunarEra()</dt><dd id="r-getLunarEra" class="text-right"></dd></div>
+                        <div class="flex justify-between gap-4 px-6 py-3"><dt class="font-mono text-sm text-neutral-500">getLunarYear()</dt><dd id="r-getLunarYear" class="text-right"></dd></div>
+                    </dl>
+                </div>
+                <div>
+                    <div class="flex gap-0 font-mono text-[11px] uppercase border border-neutral-300 w-max mb-3" role="tablist">
+                        <button type="button" data-snippet="php" class="px-3 py-1.5" role="tab" data-i18n="pg.snippet.php">Pure PHP</button>
+                        <button type="button" data-snippet="laravel" class="px-3 py-1.5" role="tab">Laravel</button>
+                        <button type="button" data-snippet="helper" class="px-3 py-1.5" role="tab" data-i18n="pg.snippet.helper">Helper</button>
+                    </div>
+                    <div class="relative bg-neutral-900" data-copy>
+                        <pre class="p-5 text-sm leading-relaxed"><code id="snippet" class="language-php"></code></pre>
+                    </div>
+                    <p class="mt-3 text-sm text-neutral-500" data-i18n="pg.snippet.note">This is the exact code that produced the result. Install with <code class="font-mono">composer require asorasoft/chhankitek</code>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Month view -->
+    <section class="border-b border-neutral-200" aria-labelledby="month-title">
+        <div class="max-w-6xl mx-auto px-6 py-16 md:py-20">
+            <div class="flex items-center gap-2 mb-4">
+                <i data-lucide="calendar-days" class="h-4 w-4 text-accent"></i>
+                <span class="font-mono text-xs uppercase text-neutral-500">02</span>
+            </div>
+            <h2 id="month-title" class="font-serif text-3xl md:text-5xl leading-tight" data-i18n="pg.month.title">A whole month</h2>
+            <p class="mt-3 max-w-2xl text-neutral-600" data-i18n="pg.month.desc">See how lunar days line up with the Gregorian calendar, with Khmer New Year, Pchum Ben and Thngai Sel highlighted. Click a day for its full details.</p>
+
+            <div class="mt-8 flex items-center gap-2">
+                <button type="button" id="month-prev" class="border border-neutral-300 p-3 hover:border-neutral-900" aria-label="Previous month"><i data-lucide="chevron-left" class="h-4 w-4"></i></button>
+                <input id="month-input" type="month" min="1900-01" max="2100-12" class="border border-neutral-300 px-4 py-2.5 font-mono focus:outline-none focus:border-neutral-900" aria-label="Month">
+                <button type="button" id="month-next" class="border border-neutral-300 p-3 hover:border-neutral-900" aria-label="Next month"><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
+            </div>
+            <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-neutral-600" aria-label="Legend">
+                <span class="inline-flex items-center gap-2"><span class="inline-block w-3 h-3 bg-red-100 border-l-4 border-red-600"></span><span data-i18n="pg.legend.newYear">Khmer New Year</span></span>
+                <span class="inline-flex items-center gap-2"><span class="inline-block w-3 h-3 bg-amber-200 border-l-4 border-amber-600"></span><span data-i18n="pg.legend.pchum">Pchum Ben (holiday)</span></span>
+                <span class="inline-flex items-center gap-2"><span class="inline-block w-3 h-3 bg-amber-50 border-t-2 border-amber-400"></span><span data-i18n="pg.legend.kanBen">Kan Ben</span></span>
+                <span class="inline-flex items-center gap-2"><svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="6.5" fill="#FDE68A" opacity=".8"/><path d="M6.8 17.6c0-4.6 2.3-7.6 5.2-7.6s5.2 3 5.2 7.6z" fill="#EA580C"/><path d="M12 10c1.2 0 2.2.6 2.9 1.7L12 17.6z" fill="#C2410C"/><circle cx="12" cy="7.3" r="2.5" fill="#D97706"/><circle cx="12" cy="4.3" r="1" fill="#B45309"/><ellipse cx="12" cy="17.6" rx="6.2" ry="1.9" fill="#C2410C"/><path d="M4.5 19.4q3.5-1.9 7.5 0q4-1.9 7.5 0q-3.2 2.8-7.5 2.2q-4.3.6-7.5-2.2z" fill="#F472B6"/><path d="M8.5 19.6q3.5 1.6 7 0" stroke="#DB2777" stroke-width=".6" fill="none"/></svg><span data-i18n="pg.legend.sila">Thngai Sel — Buddhist holy day</span></span>
+                <span class="inline-flex items-center gap-2"><span class="text-neutral-900">●</span><span data-i18n="pg.legend.fullMoon">Full moon (15 កើត)</span></span>
+            </div>
+            <p id="month-msg" class="mt-4 font-mono text-xs text-neutral-500 min-h-[1rem]" role="status" aria-live="polite"></p>
+
+            <div class="mt-4 overflow-x-auto">
+                <div class="min-w-[640px]">
+                    <div class="grid grid-cols-7 border-t border-l border-neutral-200 font-mono text-[11px] uppercase text-neutral-500">
+                        <div class="border-r border-b border-neutral-200 px-2 py-2">អាទិត្យ</div>
+                        <div class="border-r border-b border-neutral-200 px-2 py-2">ច័ន្ទ</div>
+                        <div class="border-r border-b border-neutral-200 px-2 py-2">អង្គារ</div>
+                        <div class="border-r border-b border-neutral-200 px-2 py-2">ពុធ</div>
+                        <div class="border-r border-b border-neutral-200 px-2 py-2">ព្រហស្បតិ៍</div>
+                        <div class="border-r border-b border-neutral-200 px-2 py-2">សុក្រ</div>
+                        <div class="border-r border-b border-neutral-200 px-2 py-2">សៅរ៍</div>
+                    </div>
+                    <div id="month-grid" class="grid grid-cols-7 border-l border-neutral-200"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Khmer numerals -->
+    <section class="border-b border-neutral-200" aria-labelledby="num-title">
+        <div class="max-w-6xl mx-auto px-6 py-16 md:py-20">
+            <div class="flex items-center gap-2 mb-4">
+                <i data-lucide="hash" class="h-4 w-4 text-accent"></i>
+                <span class="font-mono text-xs uppercase text-neutral-500">03</span>
+            </div>
+            <h2 id="num-title" class="font-serif text-3xl md:text-5xl leading-tight" data-i18n="pg.num.title">Khmer numerals</h2>
+            <p class="mt-3 max-w-2xl text-neutral-600" data-i18n-html="pg.num.desc">The <code class="font-mono text-sm">HasKhmerNumberConversion</code> trait turns digits into Khmer numerals.</p>
+            <form id="num-form" class="mt-8 flex flex-col sm:flex-row gap-3 sm:items-end" novalidate>
+                <label class="flex flex-col gap-1.5">
+                    <span class="font-mono text-xs uppercase text-neutral-500" data-i18n="pg.num.label">Number or date</span>
+                    <input id="num-input" type="text" inputmode="numeric" maxlength="64" value="2569" class="border border-neutral-300 px-4 py-3 font-mono text-base focus:outline-none focus:border-neutral-900">
+                </label>
+                <button type="submit" class="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white px-7 py-3.5 text-sm font-medium hover:bg-neutral-700" data-i18n="pg.num.btn">Convert</button>
+                <div class="flex flex-col gap-1.5 sm:ml-4">
+                    <span class="font-mono text-xs uppercase text-neutral-500" data-i18n="pg.num.result">Result</span>
+                    <output id="num-output" class="text-3xl min-h-[3rem] leading-[3rem]">—</output>
+                </div>
+            </form>
+            <p id="num-msg" class="mt-4 font-mono text-xs text-red-600 min-h-[1rem]" role="status" aria-live="polite"></p>
+        </div>
+    </section>
+
+    <!-- Public API -->
+    <section id="api" aria-labelledby="api-title">
+        <div class="max-w-6xl mx-auto px-6 py-16 md:py-20">
+            <div class="flex items-center gap-2 mb-4">
+                <i data-lucide="globe" class="h-4 w-4 text-accent"></i>
+                <span class="font-mono text-xs uppercase text-neutral-500">04 · REST · JSON</span>
+            </div>
+            <h2 id="api-title" class="font-serif text-3xl md:text-5xl leading-tight" data-i18n="pg.api.title">Public API</h2>
+            <p class="mt-3 max-w-3xl text-neutral-600" data-i18n="pg.api.desc">Everything on this page runs on a free public JSON API. Call it from any website, app or script — no key needed. For production workloads we recommend installing the package, so conversions run in your own app.</p>
+
+            <div class="mt-8 border border-neutral-200 overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-neutral-50 font-mono text-xs uppercase text-neutral-500">
+                        <tr><th class="text-left px-4 py-3" data-i18n="pg.api.th.endpoint">Endpoint</th><th class="text-left px-4 py-3" data-i18n="pg.api.th.returns">Returns</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-neutral-200">
+                        <tr><td class="px-4 py-3 font-mono whitespace-nowrap">GET /api/v1/convert?date=YYYY-MM-DD</td><td class="px-4 py-3" data-i18n-html="pg.api.ep.convert">The lunar date, every component (day of week, lunar day, month, zodiac, era, BE year) and <code class="font-mono">events</code>: <code class="font-mono">khmer_new_year</code>, <code class="font-mono">pchum_ben</code>, <code class="font-mono">pchum_ben_holiday</code>, <code class="font-mono">kan_ben</code>, <code class="font-mono">sila</code>.</td></tr>
+                        <tr><td class="px-4 py-3 font-mono whitespace-nowrap">GET /api/v1/range?from=…&amp;to=…</td><td class="px-4 py-3" data-i18n="pg.api.ep.range">The same for each day in a range of up to 62 days.</td></tr>
+                        <tr><td class="px-4 py-3 font-mono whitespace-nowrap">GET /api/v1/khmer-number?value=2569</td><td class="px-4 py-3" data-i18n="pg.api.ep.number">Digits converted to Khmer numerals.</td></tr>
+                        <tr><td class="px-4 py-3 font-mono whitespace-nowrap">GET /api/v1/health</td><td class="px-4 py-3" data-i18n="pg.api.ep.health">Service status.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <h3 class="font-mono text-xs uppercase text-neutral-500 mb-2" data-i18n="pg.api.examples">Examples</h3>
+                    <div class="relative bg-neutral-900" data-copy>
+                        <pre class="p-5 text-sm leading-relaxed"><code id="api-examples" class="language-bash"></code></pre>
+                    </div>
+                    <h3 class="font-mono text-xs uppercase text-neutral-500 mt-6 mb-2" data-i18n="pg.api.jsExample">From JavaScript</h3>
+                    <div class="relative bg-neutral-900" data-copy>
+                        <pre class="p-5 text-sm leading-relaxed"><code id="api-js" class="language-javascript"></code></pre>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-mono text-xs uppercase text-neutral-500 mb-2" data-i18n="pg.api.response">Response</h3>
+                    <div class="relative bg-neutral-900" data-copy>
+                        <pre class="p-5 text-sm leading-relaxed"><code class="language-json">{
+    "date": "2026-04-14",
+    "lunar": {
+        "toString": "ថ្ងៃអង្គារ ១២ រោច ខែចេត្រ ឆ្នាំម្សាញ់ សប្តស័ក ពុទ្ធសករាជ ២៥៦៩",
+        "getDayOfWeek": "អង្គារ",
+        "getLunarDay": "១២ រោច",
+        "getLunarMonth": "ចេត្រ",
+        "getLunarZodiac": "ម្សាញ់",
+        "getLunarEra": "សប្តស័ក",
+        "getLunarYear": "២៥៦៩"
+    },
+    "events": [
+        { "key": "khmer_new_year", "km": "បុណ្យចូលឆ្នាំខ្មែរ · ថ្ងៃមហាសង្រ្កាន្ត", "en": "Khmer New Year · Moha Songkran" }
+    ],
+    "ms": 1.7
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-px bg-neutral-200 border border-neutral-200 mt-8">
+                <div class="bg-white p-6">
+                    <h3 class="font-medium" data-i18n="pg.api.limits.title">Rate limits</h3>
+                    <p class="mt-2 text-sm text-neutral-600 leading-relaxed" data-i18n="pg.api.limits.desc">60 requests per minute per IP. The first lookup in a year that is not cached yet is expensive, so those are limited to 10 per hour. Over the limit you get HTTP 429 with a Retry-After header; check the X-RateLimit-* headers.</p>
+                </div>
+                <div class="bg-white p-6">
+                    <h3 class="font-medium" data-i18n="pg.api.cache.title">Cache it</h3>
+                    <p class="mt-2 text-sm text-neutral-600 leading-relaxed" data-i18n="pg.api.cache.desc">A date always converts the same way, so successful responses are cacheable for a year (Cache-Control: immutable). Please cache on your side too.</p>
+                </div>
+                <div class="bg-white p-6">
+                    <h3 class="font-medium" data-i18n="pg.api.fair.title">Fair use</h3>
+                    <p class="mt-2 text-sm text-neutral-600 leading-relaxed" data-i18n="pg.api.fair.desc">Free, best effort, no uptime guarantee. The service may sleep when idle and take up to a minute to wake. Dates must be 1900–2100. Breaking changes will only ship under a new version (/api/v2).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Day details -->
+    <dialog id="day-dialog" class="w-[calc(100%-2rem)] max-w-2xl p-0 border border-neutral-900 shadow-[8px_8px_0_0_#0a0a0a] backdrop:bg-neutral-900/50" aria-labelledby="day-title">
+        <div class="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3">
+            <button type="button" id="day-prev" class="p-2 border border-neutral-300 hover:border-neutral-900 disabled:opacity-30" aria-label="Previous day"><i data-lucide="chevron-left" class="h-4 w-4"></i></button>
+            <h2 id="day-title" class="text-center text-lg md:text-xl font-medium"></h2>
+            <div class="flex gap-2">
+                <button type="button" id="day-next" class="p-2 border border-neutral-300 hover:border-neutral-900 disabled:opacity-30" aria-label="Next day"><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
+                <button type="button" id="day-close" class="p-2 border border-neutral-300 hover:border-neutral-900" aria-label="Close"><i data-lucide="x" class="h-4 w-4"></i></button>
+            </div>
+        </div>
+        <div class="px-5 py-5">
+            <p id="day-lunar" class="text-lg md:text-xl leading-relaxed text-neutral-900"></p>
+            <p id="day-english" class="mt-1 text-neutral-600"></p>
+            <ul id="day-events" class="mt-4 space-y-2"></ul>
+            <dl id="day-parts" class="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-px bg-neutral-200 border border-neutral-200 text-sm"></dl>
+        </div>
+        <div class="flex flex-wrap justify-end gap-2 border-t border-neutral-200 px-4 py-3">
+            <button type="button" id="day-copy" class="inline-flex items-center gap-2 border border-neutral-300 px-4 py-2 text-sm hover:border-neutral-900"><i data-lucide="copy" class="h-4 w-4"></i> <span data-i18n="pg.day.copy">Copy text</span></button>
+            <button type="button" id="day-code" class="inline-flex items-center gap-2 border border-neutral-300 px-4 py-2 text-sm hover:border-neutral-900"><i data-lucide="code" class="h-4 w-4"></i> <span data-i18n="pg.day.code">Copy PHP code</span></button>
+            <button type="button" id="day-open" class="inline-flex items-center gap-2 bg-neutral-900 text-white px-4 py-2 text-sm hover:bg-neutral-700"><i data-lucide="arrow-up-right" class="h-4 w-4"></i> <span data-i18n="pg.day.open">Open in converter</span></button>
+        </div>
+    </dialog>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-neutral-900 text-neutral-400" role="contentinfo">
+        <div class="max-w-6xl mx-auto px-6 py-16">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-10">
+                <div class="col-span-2 md:col-span-1">
+                    <span class="font-mono text-sm font-semibold uppercase text-white">Chhankitek</span>
+                    <p class="text-sm mt-3 leading-relaxed" data-i18n="idx.ftr.tagline">PHP package for Khmer Lunar calendar conversions — works with or without Laravel.</p>
+                </div>
+                <div>
+                    <h3 class="font-mono text-xs uppercase text-neutral-500 mb-4" data-i18n="idx.ftr.resources">Resources</h3>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="documentation.html" class="hover:text-white" data-i18n="nav.documentation">Documentation</a></li>
+                        <li><a href="playground.html" class="hover:text-white" data-i18n="nav.playground">Playground</a></li>
+                        <li><a href="https://github.com/HELMAB/chhankitek" target="_blank" rel="noopener noreferrer" class="hover:text-white">GitHub</a></li>
+                        <li><a href="https://packagist.org/packages/asorasoft/chhankitek" target="_blank" rel="noopener noreferrer" class="hover:text-white">Packagist</a></li>
+                        <li><a href="https://github.com/HELMAB/chhankitek/blob/master/CHANGELOG.md" target="_blank" rel="noopener noreferrer" class="hover:text-white" data-i18n="ftr.changelog">Changelog</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-mono text-xs uppercase text-neutral-500 mb-4" data-i18n="idx.ftr.community">Community</h3>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="https://github.com/HELMAB/chhankitek/issues" target="_blank" rel="noopener noreferrer" class="hover:text-white" data-i18n="idx.ftr.community.issues">Report Issues</a></li>
+                        <li><a href="https://github.com/HELMAB/chhankitek/discussions" target="_blank" rel="noopener noreferrer" class="hover:text-white" data-i18n="idx.ftr.community.discussions">Discussions</a></li>
+                        <li><a href="https://github.com/HELMAB/chhankitek/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="hover:text-white" data-i18n="idx.ftr.community.contributing">Contributing</a></li>
+                        <li><a href="mailto:mabhelitc@gmail.com" class="hover:text-white" data-i18n="idx.ftr.community.contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-mono text-xs uppercase text-neutral-500 mb-4" data-i18n="idx.ftr.requirements">Requirements</h3>
+                    <ul class="space-y-2.5 text-sm">
+                        <li>PHP ^8.2</li>
+                        <li>Carbon ^2 | ^3</li>
+                        <li data-i18n="idx.ftr.req.laravel">Laravel 10–13 (optional)</li>
+                        <li><a href="https://github.com/HELMAB/chhankitek/blob/master/LICENSE.md" target="_blank" rel="noopener noreferrer" class="hover:text-white">MIT License</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-neutral-800 mt-12 pt-8 flex flex-col sm:flex-row justify-between gap-2 text-sm">
+                <p data-i18n="ftr.copyright">&copy; 2024 Chhankitek. Released under the MIT License.</p>
+                <p class="text-neutral-500"></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="i18n.js"></script>
+    <script>
+    (function () {
+        // Where the API lives. On Render the page and API share an origin; any
+        // other host (Netlify, file://) calls the Render service directly.
+        var RENDER_API = document.querySelector('meta[name="playground-api"]').content.replace(/\/$/, '');
+        var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+        var API = (local || location.origin === RENDER_API) ? '' : RENDER_API;
+        var API_PUBLIC = API || location.origin;
+
+        var T = {
+            en: {
+                online: 'Server online', waking: 'Waking up the server — this can take up to a minute on the free plan…',
+                offline: 'Server unreachable. Please try again in a moment.', converting: 'Converting…',
+                slow: 'Still working — the first date of a new year takes a few seconds to compute.',
+                loadingMonth: 'Loading month…', done: 'Computed in {ms} ms', error: 'Error: ',
+                corresponds: 'corresponds to', noEvents: 'No observances on this day.', copied: 'Copied'
+            },
+            km: {
+                online: 'ម៉ាស៊ីនមេដំណើរការ', waking: 'កំពុងដាស់ម៉ាស៊ីនមេ — អាចចំណាយពេលរហូតដល់មួយនាទី…',
+                offline: 'មិនអាចភ្ជាប់ម៉ាស៊ីនមេបាន។ សូមព្យាយាមម្ដងទៀត។', converting: 'កំពុងបម្លែង…',
+                slow: 'នៅតែដំណើរការ — ថ្ងៃដំបូងនៃឆ្នាំថ្មីត្រូវការពេលពីរបីវិនាទីដើម្បីគណនា។',
+                loadingMonth: 'កំពុងផ្ទុកខែ…', done: 'គណនារួចក្នុង {ms} ms', error: 'កំហុស៖ ',
+                corresponds: 'ត្រូវនឹង', noEvents: 'គ្មានបុណ្យ ឬថ្ងៃសំខាន់នៅថ្ងៃនេះទេ។', copied: 'បានចម្លង'
+            }
+        };
+        // Same source of truth as i18n.js (stored choice, English by default).
+        function lang() { return localStorage.getItem('chhankitek.lang') === 'km' ? 'km' : 'en'; }
+        function t(key) { return T[lang()][key]; }
+        function $(id) { return document.getElementById(id); }
+
+        function api(path, onSlow) {
+            var slowTimer = onSlow ? setTimeout(onSlow, 3000) : null;
+            return fetch(API + path, { headers: { Accept: 'application/json' } })
+                .then(function (res) {
+                    return res.json().catch(function () { return {}; }).then(function (body) {
+                        if (!res.ok) throw new Error(body.error || ('HTTP ' + res.status));
+                        return body;
+                    });
+                })
+                .finally(function () { if (slowTimer) clearTimeout(slowTimer); });
+        }
+
+        // ---------- server status (handles Render free-plan cold starts)
+        var statusState = null;
+        function setStatus(state) {
+            statusState = state;
+            $('server-dot').className = 'inline-block w-2 h-2 ' + (state === 'online' ? 'bg-accent' : state === 'offline' ? 'bg-red-500' : 'bg-amber-400');
+            $('server-text').removeAttribute('data-i18n');
+            $('server-text').textContent = t(state);
+        }
+        // Re-translate dynamic text when the language toggle is used.
+        document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+            btn.addEventListener('click', function () { setTimeout(function () { if (statusState) setStatus(statusState); renderMonth(); renderEvents(); if ($('day-dialog').open) renderDay(); }, 0); });
+        });
+        var serverReady = api('/api/v1/health', function () { setStatus('waking'); })
+            .then(function () { setStatus('online'); })
+            .catch(function () { setStatus('offline'); });
+
+        // ---------- convert
+        var current = null;
+        var snippetMode = 'php';
+        function phnomPenhToday() {
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Phnom_Penh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        }
+        function snippet(date, lunar) {
+            var p = date.split('-');
+            var make = "CarbonImmutable::create(" + (+p[0]) + ", " + (+p[1]) + ", " + (+p[2]) + ", 0, 0, 0, 'Asia/Phnom_Penh')";
+            var out = "// " + lunar.toString;
+            if (snippetMode === 'laravel') {
+                return "use Asorasoft\\Chhankitek\\Traits\\HasChhankitek;\nuse Carbon\\CarbonImmutable;\n\nclass CalendarController extends Controller\n{\n    use HasChhankitek;\n\n    public function show()\n    {\n        $lunar = $this->chhankitek(" + make + ");\n\n        return $lunar->toString(); " + out + "\n    }\n}";
+            }
+            if (snippetMode === 'helper') {
+                return "use Carbon\\CarbonImmutable;\n\n$lunar = toLunarDate(" + make + ");\n\n$lunar->toString();       " + out + "\n$lunar->getLunarMonth();  // " + lunar.getLunarMonth + "\n$lunar->getLunarYear();   // " + lunar.getLunarYear;
+            }
+            return "require 'vendor/autoload.php';\n\nuse Asorasoft\\Chhankitek\\Chhankitek;\nuse Carbon\\CarbonImmutable;\n\n$lunar = (new Chhankitek(" + make + "))->formatKhmerDate;\n\n$lunar->toString();       " + out +
+                "\n$lunar->getDayOfWeek();   // " + lunar.getDayOfWeek + "\n$lunar->getLunarDay();    // " + lunar.getLunarDay +
+                "\n$lunar->getLunarMonth();  // " + lunar.getLunarMonth + "\n$lunar->getLunarZodiac(); // " + lunar.getLunarZodiac +
+                "\n$lunar->getLunarEra();    // " + lunar.getLunarEra + "\n$lunar->getLunarYear();   // " + lunar.getLunarYear;
+        }
+        function renderSnippet() {
+            document.querySelectorAll('[data-snippet]').forEach(function (b) {
+                var on = b.getAttribute('data-snippet') === snippetMode;
+                b.classList.toggle('bg-neutral-900', on); b.classList.toggle('text-white', on);
+                b.setAttribute('aria-selected', String(on));
+            });
+            if (!current) return;
+            var code = $('snippet');
+            code.textContent = snippet(current.date, current.lunar);
+            code.removeAttribute('data-highlighted');
+            if (window.hljs) hljs.highlightElement(code);
+        }
+        document.querySelectorAll('[data-snippet]').forEach(function (b) {
+            b.addEventListener('click', function () { snippetMode = b.getAttribute('data-snippet'); renderSnippet(); });
+        });
+
+        function convert(date) {
+            $('convert-date').value = date;
+            $('convert-msg').classList.remove('text-red-600');
+            $('convert-msg').textContent = t('converting');
+            return serverReady.then(function () {
+                return api('/api/v1/convert?date=' + encodeURIComponent(date), function () { $('convert-msg').textContent = t('slow'); });
+            }).then(function (res) {
+                current = res;
+                Object.keys(res.lunar).forEach(function (k) { var el = $('r-' + k); if (el) el.textContent = res.lunar[k]; });
+                renderEvents();
+                $('convert-result').classList.remove('hidden');
+                $('convert-msg').textContent = t('done').replace('{ms}', res.ms);
+                renderSnippet();
+            }).catch(function (e) {
+                $('convert-msg').classList.add('text-red-600');
+                $('convert-msg').textContent = t('error') + e.message;
+            });
+        }
+        $('convert-form').addEventListener('submit', function (e) { e.preventDefault(); if ($('convert-date').value) convert($('convert-date').value); });
+        $('convert-today').addEventListener('click', function () { convert(phnomPenhToday()); });
+
+        // ---------- observances (Khmer New Year, Pchum Ben, Thngai Sel)
+        var EVENT_STYLE = {
+            khmer_new_year: { cell: 'bg-red-50 border-l-4 border-l-red-600', chip: 'bg-red-600 text-white', label: 'text-red-700' },
+            pchum_ben: { cell: 'bg-amber-200 border-l-4 border-l-amber-600', chip: 'bg-amber-600 text-white', label: 'text-amber-800' },
+            pchum_ben_holiday: { cell: 'bg-amber-100 border-l-4 border-l-amber-600', chip: 'bg-amber-500 text-white', label: 'text-amber-800' },
+            kan_ben: { cell: 'bg-amber-50 border-t-2 border-t-amber-400', chip: 'bg-amber-100 text-amber-900', label: 'text-amber-700' },
+            sila: { cell: '', chip: 'bg-white text-orange-900 border border-orange-300', label: 'text-orange-700' }
+        };
+        // Original seated-Buddha-on-lotus icon marking ថ្ងៃសីល (Buddhist holy days).
+        var SILA_ICON = '<svg viewBox="0 0 24 24" class="{cls}" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="6.5" fill="#FDE68A" opacity=".8"/><path d="M6.8 17.6c0-4.6 2.3-7.6 5.2-7.6s5.2 3 5.2 7.6z" fill="#EA580C"/><path d="M12 10c1.2 0 2.2.6 2.9 1.7L12 17.6z" fill="#C2410C"/><circle cx="12" cy="7.3" r="2.5" fill="#D97706"/><circle cx="12" cy="4.3" r="1" fill="#B45309"/><ellipse cx="12" cy="17.6" rx="6.2" ry="1.9" fill="#C2410C"/><path d="M4.5 19.4q3.5-1.9 7.5 0q4-1.9 7.5 0q-3.2 2.8-7.5 2.2q-4.3.6-7.5-2.2z" fill="#F472B6"/><path d="M8.5 19.6q3.5 1.6 7 0" stroke="#DB2777" stroke-width=".6" fill="none"/></svg>';
+        var PRIORITY = ['khmer_new_year', 'pchum_ben', 'pchum_ben_holiday', 'kan_ben'];
+        function mainEvent(events) {
+            for (var i = 0; i < PRIORITY.length; i++) {
+                for (var j = 0; j < events.length; j++) if (events[j].key === PRIORITY[i]) return events[j];
+            }
+            return null;
+        }
+        function renderEvents() {
+            var box = $('r-events');
+            box.innerHTML = '';
+            ((current && current.events) || []).forEach(function (ev) {
+                var chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1 px-2 py-1 text-xs ' + (EVENT_STYLE[ev.key] || {}).chip;
+                if (ev.key === 'sila') chip.innerHTML = SILA_ICON.replace('{cls}', 'h-4 w-4');
+                chip.appendChild(document.createTextNode(ev[lang()]));
+                box.appendChild(chip);
+            });
+        }
+
+        var monthData = null;
+        function renderMonth() {
+            var res = monthData;
+            if (!res) return;
+            var grid = $('month-grid');
+            grid.innerHTML = '';
+            var today = phnomPenhToday();
+            var firstDow = new Date(res.from + 'T00:00:00Z').getUTCDay();
+            for (var i = 0; i < firstDow; i++) {
+                var blank = document.createElement('div');
+                blank.className = 'border-r border-b border-neutral-200 bg-neutral-50';
+                grid.appendChild(blank);
+            }
+            res.days.forEach(function (d) {
+                var events = d.events || [];
+                var main = mainEvent(events);
+                var sila = events.some(function (e) { return e.key === 'sila'; });
+                var isFull = /^១៥ កើត$/.test(d.lunar.getLunarDay);
+                var cell = document.createElement('button');
+                cell.type = 'button';
+                cell.className = 'relative text-left border-r border-b border-neutral-200 p-2 h-28 hover:bg-accent/20 focus:outline-none focus:bg-accent/30 ' +
+                    (main ? EVENT_STYLE[main.key].cell : '') + (d.date === today ? ' ring-2 ring-inset ring-neutral-900' : '');
+                cell.title = [d.lunar.toString].concat(events.map(function (e) { return e[lang()]; })).join('\n');
+                cell.innerHTML = '<div class="flex items-center gap-1"><span class="font-mono text-sm"></span></div>' +
+                    '<div class="mt-1 text-sm text-neutral-900"></div><div class="text-xs text-neutral-500"></div>' +
+                    '<div class="mt-1 text-[11px] leading-tight line-clamp-2"></div>';
+                cell.children[0].children[0].textContent = +d.date.slice(8);
+                if (sila) {
+                    var icon = document.createElement('span');
+                    icon.className = 'inline-flex';
+                    icon.innerHTML = SILA_ICON.replace('{cls}', 'h-6 w-6 -my-1');
+                    cell.children[0].insertBefore(icon, cell.children[0].firstChild);
+                }
+                cell.children[1].textContent = (isFull ? '● ' : '') + d.lunar.getLunarDay;
+                cell.children[2].textContent = d.lunar.getLunarMonth;
+                if (main) {
+                    cell.children[3].className += ' font-medium ' + EVENT_STYLE[main.key].label;
+                    cell.children[3].textContent = main[lang()];
+                }
+                cell.setAttribute('aria-label', enDate(d.date, true) + ' · ' + cell.title.replace(/\n/g, ' · '));
+                cell.addEventListener('click', function () { openDay(d.date); });
+                grid.appendChild(cell);
+            });
+        }
+
+        // ---------- day details dialog
+        var KM_DIGITS = '០១២៣៤៥៦៧៨៩';
+        var KM_MONTHS = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+        function kmNum(n) { return String(n).replace(/\d/g, function (c) { return KM_DIGITS[+c]; }); }
+        function kmDate(iso) {
+            var p = iso.split('-');
+            return 'ថ្ងៃទី' + kmNum(+p[2]) + ' ខែ' + KM_MONTHS[+p[1] - 1] + ' ឆ្នាំ' + kmNum(p[0]);
+        }
+        function enDate(iso, withWeekday) {
+            var opts = { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' };
+            if (withWeekday) opts.weekday = 'long';
+            return new Intl.DateTimeFormat('en-US', opts).format(new Date(iso + 'T00:00:00Z'));
+        }
+        var dayIndex = -1;
+        function dayText(d) {
+            var lines = [d.lunar.toString + ' ' + t('corresponds') + ' ' + kmDate(d.date), enDate(d.date, true)];
+            (d.events || []).forEach(function (e) { lines.push('• ' + e.km + ' (' + e.en + ')'); });
+            return lines.join('\n');
+        }
+        function renderDay() {
+            var d = monthData && monthData.days[dayIndex];
+            if (!d) return;
+            $('day-title').textContent = lang() === 'km' ? kmDate(d.date) : enDate(d.date, false);
+            $('day-lunar').textContent = d.lunar.toString + ' ' + t('corresponds') + ' ' + kmDate(d.date);
+            $('day-english').textContent = enDate(d.date, true);
+
+            var list = $('day-events');
+            list.innerHTML = '';
+            if (!(d.events || []).length) {
+                var none = document.createElement('li');
+                none.className = 'text-sm text-neutral-500';
+                none.textContent = t('noEvents');
+                list.appendChild(none);
+            }
+            (d.events || []).forEach(function (e) {
+                var li = document.createElement('li');
+                li.className = 'flex items-center gap-2 px-3 py-2 text-sm ' + ((EVENT_STYLE[e.key] || {}).chip || '');
+                if (e.key === 'sila') li.innerHTML = SILA_ICON.replace('{cls}', 'h-5 w-5 shrink-0');
+                li.appendChild(document.createTextNode(lang() === 'km' ? e.km + ' (' + e.en + ')' : e.en + ' (' + e.km + ')'));
+                list.appendChild(li);
+            });
+
+            var parts = $('day-parts');
+            parts.innerHTML = '';
+            ['getDayOfWeek', 'getLunarDay', 'getLunarMonth', 'getLunarZodiac', 'getLunarEra', 'getLunarYear'].forEach(function (k) {
+                var box = document.createElement('div');
+                box.className = 'bg-white px-3 py-2';
+                box.innerHTML = '<dt class="font-mono text-[11px] text-neutral-500"></dt><dd class="mt-0.5 text-base"></dd>';
+                box.children[0].textContent = k + '()';
+                box.children[1].textContent = d.lunar[k];
+                parts.appendChild(box);
+            });
+
+            $('day-prev').disabled = dayIndex <= 0;
+            $('day-next').disabled = dayIndex >= monthData.days.length - 1;
+        }
+        function openDay(iso) {
+            if (!monthData) return;
+            dayIndex = monthData.days.findIndex(function (d) { return d.date === iso; });
+            renderDay();
+            var dlg = $('day-dialog');
+            if (!dlg.open) dlg.showModal();
+        }
+        function flash(btn) {
+            var label = btn.querySelector('span');
+            var old = label.textContent;
+            label.textContent = t('copied');
+            setTimeout(function () { label.textContent = old; }, 1500);
+        }
+        $('day-close').addEventListener('click', function () { $('day-dialog').close(); });
+        $('day-dialog').addEventListener('click', function (e) { if (e.target === this) this.close(); }); // backdrop
+        $('day-dialog').addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft' && dayIndex > 0) { dayIndex--; renderDay(); }
+            if (e.key === 'ArrowRight' && monthData && dayIndex < monthData.days.length - 1) { dayIndex++; renderDay(); }
+        });
+        $('day-prev').addEventListener('click', function () { if (dayIndex > 0) { dayIndex--; renderDay(); } });
+        $('day-next').addEventListener('click', function () { if (dayIndex < monthData.days.length - 1) { dayIndex++; renderDay(); } });
+        $('day-copy').addEventListener('click', function () {
+            var btn = this;
+            navigator.clipboard.writeText(dayText(monthData.days[dayIndex])).then(function () { flash(btn); });
+        });
+        $('day-code').addEventListener('click', function () {
+            var btn = this, d = monthData.days[dayIndex];
+            navigator.clipboard.writeText(snippet(d.date, d.lunar)).then(function () { flash(btn); });
+        });
+        $('day-open').addEventListener('click', function () {
+            var d = monthData.days[dayIndex];
+            $('day-dialog').close();
+            convert(d.date);
+            $('convert-title').scrollIntoView({ block: 'start' });
+        });
+
+        // ---------- month grid
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        function loadMonth(ym) {
+            var y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+            if (!y || y < 1900 || y > 2100) return;
+            $('month-input').value = ym;
+            var last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+            $('month-msg').textContent = t('loadingMonth');
+            serverReady.then(function () {
+                return api('/api/v1/range?from=' + ym + '-01&to=' + ym + '-' + pad(last), function () { $('month-msg').textContent = t('slow'); });
+            }).then(function (res) {
+                if ($('month-input').value !== ym) return; // user moved on
+                monthData = res;
+                renderMonth();
+                $('month-msg').textContent = t('done').replace('{ms}', res.ms);
+            }).catch(function (e) {
+                $('month-msg').textContent = t('error') + e.message;
+            });
+        }
+        function shiftMonth(delta) {
+            var v = $('month-input').value; var y = +v.slice(0, 4), m = +v.slice(5, 7) - 1 + delta;
+            y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+            loadMonth(y + '-' + pad(m + 1));
+        }
+        $('month-prev').addEventListener('click', function () { shiftMonth(-1); });
+        $('month-next').addEventListener('click', function () { shiftMonth(1); });
+        $('month-input').addEventListener('change', function () { if ($('month-input').value) loadMonth($('month-input').value); });
+
+        // ---------- khmer numerals
+        $('num-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            $('num-msg').textContent = '';
+            serverReady.then(function () {
+                return api('/api/v1/khmer-number?value=' + encodeURIComponent($('num-input').value));
+            }).then(function (res) { $('num-output').textContent = res.khmer; })
+              .catch(function (err) { $('num-output').textContent = '—'; $('num-msg').textContent = t('error') + err.message; });
+        });
+
+        // ---------- curl examples
+        var ex = $('api-examples');
+        ex.textContent = "curl '" + API_PUBLIC + "/api/v1/convert?date=" + phnomPenhToday() + "'\n" +
+            "curl '" + API_PUBLIC + "/api/v1/range?from=2026-04-01&to=2026-04-30'\n" +
+            "curl '" + API_PUBLIC + "/api/v1/khmer-number?value=2569'";
+        var js = $('api-js');
+        js.textContent = "const res = await fetch('" + API_PUBLIC + "/api/v1/convert?date=2026-04-14');\n" +
+            "const { lunar } = await res.json();\n\n" +
+            "console.log(lunar.toString);\n// ថ្ងៃអង្គារ ១២ រោច ខែចេត្រ ឆ្នាំម្សាញ់ សប្តស័ក ពុទ្ធសករាជ ២៥៦៩";
+        if (window.hljs) { hljs.highlightElement(ex); hljs.highlightElement(js); }
+        document.querySelectorAll('code.language-json').forEach(function (el) { if (window.hljs) hljs.highlightElement(el); });
+
+        // ---------- initial state (from ?date= if present)
+        var q = new URLSearchParams(location.search).get('date');
+        var start = /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? q : phnomPenhToday();
+        renderSnippet();
+        convert(start);
+        loadMonth(start.slice(0, 7));
+    })();
+    </script>
+    <script>
+        lucide.createIcons();
+
+        // Copy buttons (no transitions / motion)
+        document.querySelectorAll('[data-copy]').forEach(function (box) {
+            var pre = box.querySelector('pre');
+            if (!pre) return;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'absolute top-2 right-2 z-10 font-mono text-[11px] uppercase text-neutral-400 hover:text-white border border-neutral-700 px-2 py-1';
+            btn.textContent = 'Copy';
+            btn.setAttribute('aria-label', 'Copy code to clipboard');
+            btn.addEventListener('click', function () {
+                navigator.clipboard.writeText(pre.innerText).then(function () {
+                    btn.textContent = 'Copied';
+                    setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+                });
+            });
+            box.appendChild(btn);
+        });
+
+        // Mobile menu toggle
+        var mobileMenuButton = document.getElementById('mobile-menu-button');
+        var mobileMenu = document.getElementById('mobile-menu');
+        if (mobileMenuButton && mobileMenu) {
+            mobileMenuButton.addEventListener('click', function () {
+                var expanded = mobileMenuButton.getAttribute('aria-expanded') === 'true';
+                mobileMenuButton.setAttribute('aria-expanded', String(!expanded));
+                mobileMenu.classList.toggle('hidden');
+            });
+            mobileMenu.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    mobileMenuButton.setAttribute('aria-expanded', 'false');
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+        }
+    </script>
+</body>
+</html>

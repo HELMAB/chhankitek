@@ -1,0 +1,31 @@
+# Render Blueprint: docs site + live playground API.
+# Netlify keeps serving docs/ as a static site; this is an additional host.
+# When creating the Blueprint on Render, set "Blueprint Path" to docs/render.yaml.
+services:
+  - type: web
+    name: chhankitek
+    runtime: docker
+    plan: free
+    dockerfilePath: ./docs/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    branch: master
+    buildFilter:
+      paths:
+        - src/**
+        - docs/**
+        - composer.json
+        - composer.lock
+    envVars:
+      # Render's proxy appends the visitor IP to X-Forwarded-For. If you put
+      # Cloudflare in front, raise this to 2.
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      # Rate limits (per visitor IP unless noted).
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "60"
+      - key: RATE_LIMIT_COLD_PER_HOUR
+        value: "10"
+      - key: RATE_LIMIT_COLD_GLOBAL_PER_HOUR
+        value: "60"

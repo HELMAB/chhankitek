@@ -1,0 +1,7 @@
+.git
+.github
+vendor
+tests
+phpunit.xml
+pint.json
+.styleci.yml
