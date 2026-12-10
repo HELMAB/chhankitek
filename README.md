@@ -30,7 +30,7 @@ We stand in solidarity with our brave soldiers defending Cambodia's sovereignty 
 
 ## Documentation
 
-For detailed documentation, please visit [https://chhankitek.netlify.app](https://chhankitek.netlify.app)
+For detailed documentation, please visit [https://chhankitek.onrender.com](https://chhankitek.onrender.com)
 
 ## Installation
 
@@ -109,7 +109,7 @@ toLunarDate(CarbonImmutable::now()->setTimezone('Asia/Phnom_Penh'));
 
 ## Try it online / Public API
 
-Try the package in your browser at the [Playground](https://chhankitek.netlify.app/playground.html), or call the free public JSON API (no key, rate limited):
+Try the package in your browser at the [Playground](https://chhankitek.onrender.com/playground.html), or call the free public JSON API (no key, rate limited):
 
 ```bash
 curl 'https://chhankitek.onrender.com/api/v1/convert?date=2026-04-14'

@@ -90,7 +90,7 @@ Files involved (all in `docs/`):
 | `server/Observances.php` | `events` per day: Khmer New Year, Pchum Ben (+ holiday, Kan Ben), Thngai Sel |
 | `server/RateLimiter.php` | Per-IP rate limits (file based, shared by all PHP threads) |
 | `server/FileCache.php` | Disk cache so repeated dates are instant |
-| `server/warm-cache.php` | Pre-computes per-year data at build time (`WARM_FROM`/`WARM_TO` build args) |
+| `server/warm-cache.php` | Pre-computes at build time: per-year data (`WARM_FROM`/`WARM_TO`) and every day (`WARM_DAYS_FROM`/`WARM_DAYS_TO`) |
 
 ### Public API
 

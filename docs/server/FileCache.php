@@ -36,24 +36,53 @@ final class FileCache implements CacheRepository
     {
         $file = $this->path($key);
 
-        if (is_file($file)) {
-            $raw = @file_get_contents($file);
-            if ($raw !== false) {
-                $value = @unserialize($raw);
-                if ($value !== false || $raw === serialize(false)) {
-                    return $value;
-                }
+        if ($this->read($file, $value)) {
+            return $value;
+        }
+
+        // Only one request computes a missing value; concurrent requests for
+        // the same key wait here and then read the stored result instead of
+        // repeating seconds of work on a small CPU.
+        $lock = @fopen($file.'.lock', 'c');
+        if ($lock !== false) {
+            flock($lock, LOCK_EX);
+        }
+
+        try {
+            if ($this->read($file, $value)) {
+                return $value;
+            }
+
+            $value = $callback();
+
+            $tmp = $file.'.'.bin2hex(random_bytes(4));
+            if (@file_put_contents($tmp, serialize($value)) !== false) {
+                @rename($tmp, $file);
+            }
+
+            return $value;
+        } finally {
+            if ($lock !== false) {
+                flock($lock, LOCK_UN);
+                fclose($lock);
             }
         }
+    }
 
-        $value = $callback();
-
-        $tmp = $file.'.'.bin2hex(random_bytes(4));
-        if (@file_put_contents($tmp, serialize($value)) !== false) {
-            @rename($tmp, $file);
+    private function read(string $file, mixed &$value): bool
+    {
+        if (! is_file($file)) {
+            return false;
         }
 
-        return $value;
+        $raw = @file_get_contents($file);
+        if ($raw === false) {
+            return false;
+        }
+
+        $value = @unserialize($raw);
+
+        return $value !== false || $raw === serialize(false);
     }
 
     private function path(string $key): string

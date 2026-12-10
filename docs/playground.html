@@ -158,7 +158,7 @@
                 Try Chhankitek before you install it. Every result below is computed on the server by the latest version of the package — the same code you get from Composer.
             </p>
             <div id="server-status" class="mt-8 inline-flex items-center gap-2 font-mono text-xs uppercase text-neutral-500" role="status" aria-live="polite">
-                <span id="server-dot" class="inline-block w-2 h-2 bg-neutral-300"></span>
+                <span id="server-dot" class="inline-block w-2 h-2 bg-amber-400 animate-pulse"></span>
                 <span id="server-text" data-i18n="pg.status.checking">Connecting to server…</span>
             </div>
         </div>
@@ -179,13 +179,13 @@
                     <span class="font-mono text-xs uppercase text-neutral-500" data-i18n="pg.convert.label">Gregorian date</span>
                     <input id="convert-date" type="date" min="1900-01-01" max="2100-12-31" required class="border border-neutral-300 px-4 py-3 font-mono text-base focus:outline-none focus:border-neutral-900">
                 </label>
-                <button type="submit" class="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white px-7 py-3.5 text-sm font-medium hover:bg-neutral-700 disabled:opacity-50"><i data-lucide="arrow-right-left" class="h-4 w-4"></i> <span data-i18n="pg.convert.btn">Convert</span></button>
-                <button type="button" id="convert-today" class="inline-flex items-center justify-center gap-2 border border-neutral-300 px-7 py-3.5 text-sm font-medium hover:border-neutral-900" data-i18n="pg.convert.today">Today in Phnom Penh</button>
+                <button type="submit" id="convert-btn" class="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white px-7 py-3.5 text-sm font-medium hover:bg-neutral-700 disabled:opacity-60 disabled:cursor-wait"><i data-lucide="arrow-right-left" class="h-4 w-4"></i> <span data-i18n="pg.convert.btn">Convert</span></button>
+                <button type="button" id="convert-today" class="inline-flex items-center justify-center gap-2 border border-neutral-300 px-7 py-3.5 text-sm font-medium hover:border-neutral-900 disabled:opacity-60 disabled:cursor-wait"><span data-i18n="pg.convert.today">Today in Phnom Penh</span></button>
             </form>
 
             <p id="convert-msg" class="mt-4 font-mono text-xs text-neutral-500 min-h-[1rem]" role="status" aria-live="polite"></p>
 
-            <div id="convert-result" class="hidden mt-6 grid lg:grid-cols-2 gap-6">
+            <div id="convert-result" class="hidden mt-6 grid lg:grid-cols-2 gap-6 transition-opacity" aria-live="polite">
                 <div class="border border-neutral-900">
                     <div class="bg-accent px-6 py-6">
                         <div class="font-mono text-xs uppercase text-neutral-700">toString()</div>
@@ -251,7 +251,7 @@
                         <div class="border-r border-b border-neutral-200 px-2 py-2">សុក្រ</div>
                         <div class="border-r border-b border-neutral-200 px-2 py-2">សៅរ៍</div>
                     </div>
-                    <div id="month-grid" class="grid grid-cols-7 border-l border-neutral-200"></div>
+                    <div id="month-grid" class="grid grid-cols-7 border-l border-neutral-200" aria-live="polite"></div>
                 </div>
             </div>
         </div>
@@ -271,7 +271,7 @@
                     <span class="font-mono text-xs uppercase text-neutral-500" data-i18n="pg.num.label">Number or date</span>
                     <input id="num-input" type="text" inputmode="numeric" maxlength="64" value="2569" class="border border-neutral-300 px-4 py-3 font-mono text-base focus:outline-none focus:border-neutral-900">
                 </label>
-                <button type="submit" class="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white px-7 py-3.5 text-sm font-medium hover:bg-neutral-700" data-i18n="pg.num.btn">Convert</button>
+                <button type="submit" id="num-btn" class="inline-flex items-center justify-center gap-2 bg-neutral-900 text-white px-7 py-3.5 text-sm font-medium hover:bg-neutral-700 disabled:opacity-60 disabled:cursor-wait"><span data-i18n="pg.num.btn">Convert</span></button>
                 <div class="flex flex-col gap-1.5 sm:ml-4">
                     <span class="font-mono text-xs uppercase text-neutral-500" data-i18n="pg.num.result">Result</span>
                     <output id="num-output" class="text-3xl min-h-[3rem] leading-[3rem]">—</output>
@@ -475,7 +475,7 @@
         var statusState = null;
         function setStatus(state) {
             statusState = state;
-            $('server-dot').className = 'inline-block w-2 h-2 ' + (state === 'online' ? 'bg-accent' : state === 'offline' ? 'bg-red-500' : 'bg-amber-400');
+            $('server-dot').className = 'inline-block w-2 h-2 ' + (state === 'online' ? 'bg-accent' : state === 'offline' ? 'bg-red-500' : 'bg-amber-400 animate-pulse');
             $('server-text').removeAttribute('data-i18n');
             $('server-text').textContent = t(state);
         }
@@ -524,22 +524,63 @@
             b.addEventListener('click', function () { snippetMode = b.getAttribute('data-snippet'); renderSnippet(); });
         });
 
+        // ---------- loading states
+        var SPINNER = '<svg class="animate-spin h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" fill="none" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+        function busy(btn, on) {
+            btn.disabled = on;
+            btn.setAttribute('aria-busy', String(on));
+            var spin = btn.querySelector('.js-spinner');
+            btn.querySelectorAll(':scope > svg, :scope > i').forEach(function (i) { i.classList.toggle('hidden', on); });
+            if (on && !spin) {
+                spin = document.createElement('span');
+                spin.className = 'js-spinner inline-flex';
+                spin.innerHTML = SPINNER;
+                btn.insertBefore(spin, btn.firstChild);
+            } else if (!on && spin) {
+                spin.remove();
+            }
+        }
+        // Status line with an optional spinner in front.
+        function setMsg(el, text, loading, isError) {
+            el.classList.toggle('text-red-600', !!isError);
+            el.innerHTML = loading ? '<span class="inline-flex items-center gap-2">' + SPINNER + '<span></span></span>' : '';
+            if (loading) el.querySelector('span span').textContent = text; else el.textContent = text;
+        }
+        function skeleton(w) { return '<span class="inline-block align-middle h-4 ' + (w || 'w-24') + ' bg-neutral-200 animate-pulse"></span>'; }
+
         function convert(date) {
             $('convert-date').value = date;
-            $('convert-msg').classList.remove('text-red-600');
-            $('convert-msg').textContent = t('converting');
+            var result = $('convert-result');
+            busy($('convert-btn'), true);
+            busy($('convert-today'), true);
+            setMsg($('convert-msg'), t('converting'), true);
+            result.setAttribute('aria-busy', 'true');
+            if (!current) {
+                // First load: show the card as a skeleton instead of an empty gap.
+                result.classList.remove('hidden');
+                $('r-toString').innerHTML = skeleton('w-4/5 h-7') + '<br>' + skeleton('w-1/2 h-7 mt-2');
+                ['getDayOfWeek', 'getLunarDay', 'getLunarMonth', 'getLunarZodiac', 'getLunarEra', 'getLunarYear'].forEach(function (k) { $('r-' + k).innerHTML = skeleton('w-16'); });
+                $('snippet').innerHTML = skeleton('w-3/4') + '<br>' + skeleton('w-1/2 mt-2') + '<br>' + skeleton('w-2/3 mt-2');
+            } else {
+                result.classList.add('opacity-50', 'animate-pulse');
+            }
             return serverReady.then(function () {
-                return api('/api/v1/convert?date=' + encodeURIComponent(date), function () { $('convert-msg').textContent = t('slow'); });
+                return api('/api/v1/convert?date=' + encodeURIComponent(date), function () { setMsg($('convert-msg'), t('slow'), true); });
             }).then(function (res) {
                 current = res;
                 Object.keys(res.lunar).forEach(function (k) { var el = $('r-' + k); if (el) el.textContent = res.lunar[k]; });
                 renderEvents();
-                $('convert-result').classList.remove('hidden');
-                $('convert-msg').textContent = t('done').replace('{ms}', res.ms);
+                result.classList.remove('hidden');
+                setMsg($('convert-msg'), t('done').replace('{ms}', res.ms), false);
                 renderSnippet();
             }).catch(function (e) {
-                $('convert-msg').classList.add('text-red-600');
-                $('convert-msg').textContent = t('error') + e.message;
+                setMsg($('convert-msg'), t('error') + e.message, false, true);
+                if (!current) result.classList.add('hidden');
+            }).finally(function () {
+                busy($('convert-btn'), false);
+                busy($('convert-today'), false);
+                result.classList.remove('opacity-50', 'animate-pulse');
+                result.setAttribute('aria-busy', 'false');
             });
         }
         $('convert-form').addEventListener('submit', function (e) { e.preventDefault(); if ($('convert-date').value) convert($('convert-date').value); });
@@ -713,21 +754,47 @@
 
         // ---------- month grid
         function pad(n) { return (n < 10 ? '0' : '') + n; }
+        function monthSkeleton(y, m, last) {
+            var grid = $('month-grid');
+            grid.innerHTML = '';
+            var firstDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+            for (var i = 0; i < firstDow; i++) {
+                var blank = document.createElement('div');
+                blank.className = 'border-r border-b border-neutral-200 bg-neutral-50';
+                grid.appendChild(blank);
+            }
+            for (var dnum = 1; dnum <= last; dnum++) {
+                var cell = document.createElement('div');
+                cell.className = 'border-r border-b border-neutral-200 p-2 h-28';
+                cell.innerHTML = '<div class="font-mono text-sm text-neutral-400">' + dnum + '</div>' +
+                    '<div class="mt-2">' + skeleton('w-14') + '</div><div class="mt-2">' + skeleton('w-10 h-3') + '</div>';
+                grid.appendChild(cell);
+            }
+        }
         function loadMonth(ym) {
             var y = +ym.slice(0, 4), m = +ym.slice(5, 7);
             if (!y || y < 1900 || y > 2100) return;
             $('month-input').value = ym;
             var last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-            $('month-msg').textContent = t('loadingMonth');
+            monthData = null;
+            monthSkeleton(y, m, last);
+            $('month-grid').setAttribute('aria-busy', 'true');
+            setMsg($('month-msg'), t('loadingMonth'), true);
             serverReady.then(function () {
-                return api('/api/v1/range?from=' + ym + '-01&to=' + ym + '-' + pad(last), function () { $('month-msg').textContent = t('slow'); });
+                return api('/api/v1/range?from=' + ym + '-01&to=' + ym + '-' + pad(last), function () {
+                    if ($('month-input').value === ym) setMsg($('month-msg'), t('slow'), true);
+                });
             }).then(function (res) {
                 if ($('month-input').value !== ym) return; // user moved on
                 monthData = res;
                 renderMonth();
-                $('month-msg').textContent = t('done').replace('{ms}', res.ms);
+                setMsg($('month-msg'), t('done').replace('{ms}', res.ms), false);
             }).catch(function (e) {
-                $('month-msg').textContent = t('error') + e.message;
+                if ($('month-input').value !== ym) return;
+                $('month-grid').innerHTML = '';
+                setMsg($('month-msg'), t('error') + e.message, false, true);
+            }).finally(function () {
+                if ($('month-input').value === ym) $('month-grid').setAttribute('aria-busy', 'false');
             });
         }
         function shiftMonth(delta) {
@@ -743,10 +810,13 @@
         $('num-form').addEventListener('submit', function (e) {
             e.preventDefault();
             $('num-msg').textContent = '';
+            busy($('num-btn'), true);
+            $('num-output').innerHTML = skeleton('w-24 h-8');
             serverReady.then(function () {
                 return api('/api/v1/khmer-number?value=' + encodeURIComponent($('num-input').value));
             }).then(function (res) { $('num-output').textContent = res.khmer; })
-              .catch(function (err) { $('num-output').textContent = '—'; $('num-msg').textContent = t('error') + err.message; });
+              .catch(function (err) { $('num-output').textContent = '—'; $('num-msg').textContent = t('error') + err.message; })
+              .finally(function () { busy($('num-btn'), false); });
         });
 
         // ---------- curl examples
