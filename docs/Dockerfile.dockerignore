@@ -5,3 +5,6 @@ tests
 phpunit.xml
 pint.json
 .styleci.yml
+# Not in git: keep local builds identical to Render's.
+composer.lock
+.phpunit.result.cache

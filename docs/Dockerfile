@@ -6,9 +6,12 @@
 
 FROM composer:2 AS vendor
 WORKDIR /app
-COPY composer.json composer.lock ./
+# composer.lock is git-ignored (this is a library), so resolve dependencies
+# here, pinned to the PHP version of the runtime image below.
+COPY composer.json ./
 COPY src ./src
-RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader --ignore-platform-reqs
+RUN composer config platform.php 8.3.0 \
+    && composer update --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
 
 # FrankenPHP: production PHP app server (Caddy), replacing `php -S`.
 FROM dunglas/frankenphp:1-php8.3-alpine
