@@ -23,7 +23,11 @@ ENV CHHANKITEK_CACHE_DIR=/app/cache \
     XDG_CONFIG_HOME=/tmp/caddy-config \
     XDG_DATA_HOME=/tmp/caddy-data
 
-RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+# The binary ships with cap_net_bind_service (for ports < 1024). Platforms that
+# drop capabilities, like Render, then refuse to exec it ("Operation not
+# permitted"). We listen on 10000, so remove the capability.
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && setcap -r /usr/local/bin/frankenphp
 
 COPY --from=vendor /app/vendor ./vendor
 COPY src ./src
